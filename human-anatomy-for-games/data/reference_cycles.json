@@ -1,0 +1,422 @@
+{
+ "about": "Reference walk and run, side view, facing right. Reconstructed from gait data and fitted to the measured body; see docs/11-pose-standard.md.",
+ "units": "degrees; rise as a fraction of height",
+ "cycles": {
+  "walk": {
+   "cycle_seconds": 1.1,
+   "loop": true,
+   "names": [
+    "contact",
+    "loading",
+    "passing",
+    "heel off",
+    "contact, other leg",
+    "loading",
+    "passing",
+    "heel off"
+   ],
+   "frames": [
+    {
+     "lean": 2,
+     "thigh": [
+      22,
+      -18
+     ],
+     "knee": [
+      5,
+      12
+     ],
+     "ankle": [
+      1,
+      5
+     ],
+     "shoulder": [
+      -26,
+      18
+     ],
+     "elbow": [
+      10,
+      26
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      19,
+      -8
+     ],
+     "knee": [
+      19,
+      48
+     ],
+     "ankle": [
+      -3,
+      -15
+     ],
+     "shoulder": [
+      -20,
+      12
+     ],
+     "elbow": [
+      12,
+      24
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      2,
+      12
+     ],
+     "knee": [
+      8,
+      58
+     ],
+     "ankle": [
+      3,
+      -3
+     ],
+     "shoulder": [
+      -4,
+      -4
+     ],
+     "elbow": [
+      18,
+      18
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      -11,
+      23
+     ],
+     "knee": [
+      5,
+      24
+     ],
+     "ankle": [
+      9,
+      1
+     ],
+     "shoulder": [
+      12,
+      -20
+     ],
+     "elbow": [
+      24,
+      12
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      -18,
+      22
+     ],
+     "knee": [
+      12,
+      5
+     ],
+     "ankle": [
+      5,
+      1
+     ],
+     "shoulder": [
+      18,
+      -26
+     ],
+     "elbow": [
+      26,
+      10
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      -8,
+      19
+     ],
+     "knee": [
+      48,
+      19
+     ],
+     "ankle": [
+      -15,
+      -3
+     ],
+     "shoulder": [
+      12,
+      -20
+     ],
+     "elbow": [
+      24,
+      12
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      12,
+      2
+     ],
+     "knee": [
+      58,
+      8
+     ],
+     "ankle": [
+      -3,
+      3
+     ],
+     "shoulder": [
+      -4,
+      -4
+     ],
+     "elbow": [
+      18,
+      18
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 2,
+     "thigh": [
+      23,
+      -11
+     ],
+     "knee": [
+      24,
+      5
+     ],
+     "ankle": [
+      1,
+      9
+     ],
+     "shoulder": [
+      -20,
+      12
+     ],
+     "elbow": [
+      12,
+      24
+     ],
+     "rise": 0
+    }
+   ]
+  },
+  "run": {
+   "cycle_seconds": 0.72,
+   "loop": true,
+   "names": [
+    "landing",
+    "support",
+    "push-off",
+    "flight",
+    "landing",
+    "support",
+    "push-off",
+    "flight"
+   ],
+   "frames": [
+    {
+     "lean": 6,
+     "thigh": [
+      25,
+      -2
+     ],
+     "knee": [
+      26,
+      75
+     ],
+     "ankle": [
+      4,
+      -10
+     ],
+     "shoulder": [
+      -42,
+      30
+     ],
+     "elbow": [
+      79,
+      97
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      11,
+      25
+     ],
+     "knee": [
+      39,
+      90
+     ],
+     "ankle": [
+      28,
+      0
+     ],
+     "shoulder": [
+      -40,
+      28
+     ],
+     "elbow": [
+      79,
+      97
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      -11,
+      40
+     ],
+     "knee": [
+      25,
+      62
+     ],
+     "ankle": [
+      -9,
+      2
+     ],
+     "shoulder": [
+      -19,
+      7
+     ],
+     "elbow": [
+      85,
+      91
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      -18,
+      36
+     ],
+     "knee": [
+      32,
+      24
+     ],
+     "ankle": [
+      -18,
+      2
+     ],
+     "shoulder": [
+      10,
+      -22
+     ],
+     "elbow": [
+      92,
+      84
+     ],
+     "rise": 0.04
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      -2,
+      25
+     ],
+     "knee": [
+      75,
+      26
+     ],
+     "ankle": [
+      -10,
+      4
+     ],
+     "shoulder": [
+      30,
+      -42
+     ],
+     "elbow": [
+      97,
+      79
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      25,
+      11
+     ],
+     "knee": [
+      90,
+      39
+     ],
+     "ankle": [
+      0,
+      28
+     ],
+     "shoulder": [
+      28,
+      -40
+     ],
+     "elbow": [
+      97,
+      79
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      40,
+      -11
+     ],
+     "knee": [
+      62,
+      25
+     ],
+     "ankle": [
+      2,
+      -9
+     ],
+     "shoulder": [
+      7,
+      -19
+     ],
+     "elbow": [
+      91,
+      85
+     ],
+     "rise": 0
+    },
+    {
+     "lean": 6,
+     "thigh": [
+      36,
+      -18
+     ],
+     "knee": [
+      24,
+      32
+     ],
+     "ankle": [
+      2,
+      -18
+     ],
+     "shoulder": [
+      -22,
+      10
+     ],
+     "elbow": [
+      84,
+      92
+     ],
+     "rise": 0.04
+    }
+   ]
+  }
+ }
+}
