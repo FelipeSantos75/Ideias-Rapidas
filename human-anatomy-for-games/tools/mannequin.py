@@ -8,6 +8,7 @@ import math
 
 import cairocffi as cairo
 import numpy as np
+from shapely.affinity import translate
 from shapely.geometry import MultiPoint
 from shapely.ops import unary_union
 
@@ -152,10 +153,19 @@ def limb(a, b, front, prof, out=0):
     return Loft(rings, [q[0] for q in rows])
 
 
-THIGH_P = [(-.13, .020, .022, 0, 0), (-.05, .047, .050, 0, .003), (.12, .057, .062, .002, .003), (.45, .048, .055, .007, .003), (.80, .036, .039, .004, -.003), (.97, .032, .035, .002, -.001), (1.07, .024, .026, 0, 0)]
-SHANK_P = [(-.07, .022, .025, 0, 0), (.03, .031, .034, .002, 0), (.22, .038, .041, -.009, .002), (.36, .037, .040, -.011, -.002), (.55, .029, .033, -.007, -.002), (.80, .019, .023, -.001, 0), (.97, .019, .022, 0, 0), (1.04, .014, .015, 0, 0)]
-UARM_P = [(-.20, .016, .016, 0), (-.08, .034, .034, 0), (.15, .038, .038, 0), (.50, .029, .034, .002), (.85, .024, .026, 0), (1.0, .024, .025, 0), (1.08, .016, .016, 0)]
-FARM_P = [(-.08, .016, .017, 0), (.05, .025, .025, 0), (.25, .029, .027, 0), (.65, .021, .019, 0), (.95, .016, .013, 0), (1.03, .013, .011, 0)]
+THIGH_P = [(-.20, .006, .007, 0, .002), (-.16, .032, .034, 0, .002), (-.07, .050, .054, 0, .003), (.12, .057, .062, .002, .003), (.45, .048, .055, .007, .003), (.80, .036, .039, .004, -.003), (.97, .032, .035, .002, -.001), (1.07, .025, .027, 0, 0), (1.12, .006, .007, 0, 0)]
+SHANK_P = [(-.12, .006, .007, 0, 0), (-.08, .022, .025, 0, 0), (.03, .031, .034, .002, 0), (.22, .038, .041, -.009, .002), (.36, .037, .040, -.011, -.002), (.55, .029, .033, -.007, -.002), (.80, .019, .023, -.001, 0), (.97, .019, .022, 0, 0), (1.05, .015, .017, 0, 0), (1.09, .004, .005, 0, 0)]
+UARM_P = [(-.24, .005, .005, 0), (-.18, .024, .024, 0), (-.06, .036, .036, 0), (.15, .038, .038, 0), (.50, .029, .034, .002), (.85, .024, .026, 0), (1.0, .024, .025, 0), (1.09, .017, .018, 0), (1.14, .005, .005, 0)]
+FARM_P = [(-.15, .005, .005, 0), (-.10, .017, .018, 0), (.05, .025, .025, 0), (.25, .029, .027, 0), (.65, .021, .019, 0), (.95, .016, .013, 0), (1.03, .013, .011, 0)]
+
+
+def swell(prof, at, amount):
+    """Thicken a limb around one place, toward its front (+) or its back (-)."""
+    out = []
+    for row in prof:
+        k = math.exp(-((row[0] - at) / .20) ** 2) * amount
+        out.append((row[0], row[1] + abs(k) * .35, row[2] + abs(k) * .5, row[3] + k * .5, *row[4:]))
+    return out
 
 
 class Figure:
@@ -169,28 +179,34 @@ class Figure:
         rows = []
         for y, w, d, f, q in lo:
             rows.append([*(b.P + pel @ V(0, y, f)), *pel[:, 0], *pel[:, 2], w, d, q])
+        part = lambda k: (unit(pel[:, 0] * (1 - k) + che[:, 0] * k), unit(pel[:, 2] * (1 - k) + che[:, 2] * k))
         for y, w, d, f, q in mid:
-            rows.append([*(b.W + pel @ V(0, 0, f)), *unit(pel[:, 0] + che[:, 0]), *unit(pel[:, 2] + che[:, 2]), w, d, q])
-        for y, w, d, f, q in hi:
-            rows.append([*(b.W + che @ V(0, y, f)), *che[:, 0], *che[:, 2], w, d, q])
+            x, z = part(.22)
+            rows.append([*(b.W + z * f), *x, *z, w, d, q])
+        for (y, w, d, f, q), k in zip(hi, (.45, .75, 1, 1, 1, 1)):
+            x, z = part(k)
+            rows.append([*(b.W + che @ V(0, y, 0) + z * f), *x, *z, w, d, q])
         self.n = 8
         s = smooth(rows, self.n)
         self.torso = Loft([(r[:3], unit(r[3:6]), unit(r[6:9]), r[9], r[10], r[11]) for r in s], [i / self.n for i in range(len(s))])
         neck_top = b.H + b.Rh @ V(0, -.030, -.016)
-        self.neck = limb(b.N + che @ V(0, -.012, -.004), neck_top, che[:, 2], [(0, .034, .034, 0), (.3, .028, .029, 0), (.7, .026, .028, 0), (1.1, .026, .027, 0)])
+        self.neck = limb(b.N + che @ V(0, -.012, -.004), neck_top, che[:, 2], [(-.02, .056, .036, -.004), (.12, .043, .034, -.003), (.32, .031, .031, 0), (.7, .027, .029, 0), (1.1, .026, .028, 0)])
         # head: skull above, jaw narrowing to the chin; y from the centre of the head
         prof = [(.066, .004, .006, -.006), (.060, .025, .031, -.007), (.040, .042, .051, -.009), (.012, .047, .057, -.009), (-.012, .045, .053, -.005), (-.034, .039, .044, .003), (-.052, .029, .031, .013), (-.062, .018, .019, .021), (-.066, .008, .010, .024)]
         self.head = Loft([(b.H + b.Rh @ V(0, r[0], r[3]), b.Rh[:, 0], b.Rh[:, 2], max(r[1], .002), max(r[2], .002), 2.1) for r in smooth(prof, 6)], [r[0] for r in smooth(prof, 6)])
         self.parts = {}
+        bend = lambda a, m, e: math.degrees(math.acos(np.clip(unit(m - a) @ unit(e - m), -1, 1)))
         for s in "LR":
             g = b.leg[s]
             fk = self._front(g["hip"], g["knee"], g["ankle"], pel[:, 2])
-            self.parts["thigh" + s] = limb(g["hip"], g["knee"], fk, THIGH_P, 1 if s == "L" else -1)
-            self.parts["shank" + s] = limb(g["knee"], g["ankle"], fk, SHANK_P, 1 if s == "L" else -1)
+            sole = g["foot"][:, 2] @ unit(g["knee"] - g["ankle"])             # 0 = right angle, minus = toes down
+            down = min(max(-math.asin(np.clip(sole, -1, 1)) / math.radians(45), 0), 1.2)
+            self.parts["thigh" + s] = limb(g["hip"], g["knee"], fk, swell(THIGH_P, .60, -.006 * min(bend(g["hip"], g["knee"], g["ankle"]) / 90, 1.2)), 1 if s == "L" else -1)
+            self.parts["shank" + s] = limb(g["knee"], g["ankle"], fk, swell(SHANK_P, .26, -.008 * down), 1 if s == "L" else -1)
             g["front"] = fk
             a = b.arm[s]
             fa = a["front"] = self._front(a["shoulder"], a["elbow"], a["wrist"], che[:, 2], -1)
-            self.parts["uarm" + s] = limb(a["shoulder"], a["elbow"], fa, UARM_P)
+            self.parts["uarm" + s] = limb(a["shoulder"], a["elbow"], fa, swell(UARM_P, .52, .008 * bend(a["shoulder"], a["elbow"], a["wrist"]) / 140))
             self.parts["farm" + s] = limb(a["elbow"], a["wrist"], fa, FARM_P)
 
     @staticmethod
@@ -226,8 +242,9 @@ class Figure:
 
 
 class Pen:
-    def __init__(self, ctx, view, w=1.0):
+    def __init__(self, ctx, view, w=1.0, tones=None):
         self.c, self.v, self.w = ctx, view, w
+        self.tones, self.tone = tones, None                 # tones: {"near": (light, shade), "far": (light, shade)}
         ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         ctx.set_line_join(cairo.LINE_JOIN_ROUND)
 
@@ -247,13 +264,25 @@ class Pen:
         self.c.set_dash([])
 
     def shape(self, geom, fill=(1, 1, 1), w=2.6, col=INK):
+        light, shade = self.tones[self.tone] if self.tones and self.tone and fill == (1, 1, 1) else (fill, None)
         for g in getattr(geom, "geoms", [geom]):
+            if shade:
+                k = self.v.s
+                self._fill(g, shade)
+                self._fill(g.intersection(translate(g, .010 * k, -.013 * k)), light)
+            else:
+                self._fill(g, light)
             self.path(list(g.exterior.coords), True)
-            self.c.set_source_rgb(*fill)
-            self.c.fill_preserve()
             self.c.set_source_rgb(*col)
             self.c.set_line_width(w * self.w)
             self.c.stroke()
+
+    def _fill(self, geom, col):
+        self.c.set_source_rgb(*col)
+        for g in getattr(geom, "geoms", [geom]):
+            if g.geom_type == "Polygon" and not g.is_empty:
+                self.path(list(g.exterior.coords), True)
+                self.c.fill()
 
     def ring(self, loft, i, col=SOFT, w=1.5, back=True):
         """Section of a volume: the side facing us solid, the hidden side dashed."""
@@ -331,7 +360,7 @@ def torso_lines(pen, f):
 
 
 SECTIONS = {"thigh": (.42,), "shank": (.26, .93), "uarm": (.42,), "farm": (.22, .93)}
-RANGE = {"thigh": (-.13, 1.07), "shank": (-.07, 1.04), "uarm": (-.20, 1.08), "farm": (-.08, 1.03)}
+RANGE = {"thigh": (-.20, 1.12), "shank": (-.12, 1.09), "uarm": (-.24, 1.14), "farm": (-.15, 1.03)}
 
 
 def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
@@ -343,8 +372,9 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
         for kind in ("thigh", "shank", "uarm", "farm"):
             L = f.parts[kind + s]
             d = v.depth(mid(L))
-            if kind == "thigh":
-                d = T + .02 if d > T + .075 else min(d, T - .001)
+            if kind == "thigh":                     # in side view the near thigh passes in front of the pelvis
+                near = v.depth(b.leg[s]["hip"]) - v.depth(b.P) > .035
+                d = T + .02 if near or d > T + .075 else min(d, T - .001)
             if kind == "uarm":
                 d = v.depth(b.arm[s]["shoulder"]) * .6 + d * .4
             jobs.append((d, "limb", kind, s))
@@ -354,6 +384,8 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
             jobs.append((v.depth(b.leg[s]["knee"] + b.leg[s]["front"] * .032) + .012, "kneecap", "", s))
     jobs += [(T, "torso", "", ""), (T + .001 if v.depth(b.Rc[:, 2]) >= 0 else T + .002, "neck", "", ""), (v.depth(b.H) + .012, "head", "", "")]
     for d, what, kind, s in sorted(jobs, key=lambda j: j[0]):
+        out = v.depth(b.Rp[:, 0]) * (1 if s == "L" else -1)           # by side of the body, so it cannot flicker
+        pen.tone = "far" if s and out < -.25 else "near"
         if what == "torso":
             pen.shape(f.torso.outline(v))
             if anatomy:

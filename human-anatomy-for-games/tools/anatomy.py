@@ -140,7 +140,7 @@ class Painter:
     def kneecap(self, pen, f, s):
         g = f.b.leg[s]
         if pen.v.depth(g["front"]) > .12:
-            self._spot(pen, g["knee"] + g["front"] * .032, .017)
+            self._spot(pen, g["knee"] + g["front"] * .027, .017)
 
     @staticmethod
     def _spot(pen, p, r):

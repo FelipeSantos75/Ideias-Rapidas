@@ -22,6 +22,8 @@ An independent reference on the human body for 2D animation, sprite sheets, mini
 | Collision boxes | `docs/08-hitboxes-and-ragdolls.md` | 09 |
 | Review finished work | `docs/10-checklists.md` | |
 
+`sprites/` holds finished sheets with their data files.
+
 `later-3d/` holds topology and 3D skinning. The focus is 2D, so these are kept out of the way.
 
 ## How far to trust each claim

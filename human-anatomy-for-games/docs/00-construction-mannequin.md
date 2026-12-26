@@ -45,13 +45,14 @@ Leg angles come from the reference cycles in chapter 11. The opposite turn of hi
 | 06 Face | Eyes at half the head; hairline, brow, nose and chin in thirds; ear from brow to nose | every plate |
 | 07 Motion | Centre of mass over the feet; hips, then chest, then arm | `plate_punch.png` |
 | 11 Pose standard | Leg and arm angles of walk and run | `mannequin_walk.png`, `mannequin_run.png` |
+| 12 Sprite sheets | Anchor, timing, near and far tones | `run_sheet_preview.png`, `run_animation.gif` |
 
-Not yet on the figure: hands and expressions (06), hitboxes (08), sprite sheets (12) and shots (13).
+Not yet on the figure: hands and expressions (06), hitboxes (08) and shots (13).
 
 ## Limits today
 
-- Muscles are flat shapes on the surface. They do not swell or stretch with the movement yet, although chapter 03 says they should.
-- The spine is one chest and one pelvis, so twist and bend are not shared along it.
+- Biceps, hamstrings and calf thicken a little as they shorten. The other muscles do not react yet, and none stretch.
+- Twist is shared along the trunk, little at the waist and most in the chest. Forward bend still happens at one place.
 - Widths of the volumes and the shapes of the muscles are drawing choices [H]. Bone lengths are measured [S2].
 - Hands are closed blocks. One adult body type.
 

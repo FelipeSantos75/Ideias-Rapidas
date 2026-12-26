@@ -34,7 +34,7 @@ Most bad deformation starts with a pivot placed at the skin's visual crease rath
 
 ![Joint ranges on the mannequin](../images/plate_joints.png)
 
-The ghost limbs mark the limits. The middle row shows the collarbone rising with the arm. In the bottom row the mannequin still turns and bends its trunk as one chest and one pelvis, so it does not yet show how the spine shares the movement.
+The ghost limbs mark the limits. The middle row shows the collarbone rising with the arm. In the bottom row the twist is shared along the trunk, but the forward bend still happens at one place.
 
 ### Measured limbs, ages 20 to 44
 

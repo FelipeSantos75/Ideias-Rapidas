@@ -85,3 +85,28 @@ They cover few pixels and move the fastest, so they break first.
 ## Smears
 
 For one frame, stretch the moving part along its arc or draw a trail. Use one when a limb turns more than about 100 degrees between drawings [H]. Keep the tip at its true position so the hit still lines up.
+
+## Worked example: the mannequin running
+
+![Eight drawings of the run](../images/run_sheet_preview.png)
+
+![The same run in motion](../images/run_animation.gif)
+
+Files in `sprites/`: 8 and 16 drawings, side and three-quarter view, plus a side view with muscles. Transparent PNG, 512 px cells, 4 columns. Each has a `.json` with cells, durations, anchor and matching ground speed.
+
+| Rule | What was done | Result |
+|---|---|---|
+| Stride, contact time and speed (07) | 3.2 m/s, foot down 39% of the cycle | 21 to 22% of the cycle in the air |
+| Angles in the air (11) | The reference angles, with a little more knee and a lifted foot as it passes forward | Knee reaches about 92; swinging foot clears by 2% of height |
+| Angles on the ground (07) | Foot fixed to the floor, leg solved from it | Knee 49 in support and 17 at push-off. The source gives about 45 and 25 |
+| No sliding (07) | Same | 0.01% of height |
+| Lowest in support, highest in flight (07) | Two bounces per cycle | Yes |
+| Joint ranges (02) | Every phase tested | None exceeded |
+| Side view turned slightly (09) | Camera at 74 degrees, not 90 | Both arms readable |
+| Far limbs one step darker (09) | Two tones | Legs stay separate |
+| One drawing in each flight (11) | Frames start 6% into the cycle | Drawings 4 and 8 |
+| One anchor (this chapter) | Ground at row 494 of every cell | Contact drawings all end on the same row |
+
+The cycle lasts 0.68 s here, against about 0.72 in chapter 11. Both are textbook-level values [T]; the shorter one lets this leg length cover the stride without over-stretching. Arm swing, trunk lean and the turn of hips and chest are drawing choices [H].
+
+`tools/run_cycle.py` makes the movement, `tools/check_run.py` tests it, `tools/draw_run.py` draws it.
