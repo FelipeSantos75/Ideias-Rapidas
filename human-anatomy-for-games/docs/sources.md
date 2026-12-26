@@ -55,3 +55,7 @@ Consulted on 25 December 2026. **Read** means the page was opened and its figure
 | S49 | Conference paper on the sprint start, German Sport University Cologne; reports Kugler and Janshen 2010. https://ojs.ub.uni-konstanz.de/cpa/article/view/6981/6276 | Extract | Lean and forward push |
 | S50 | Wikipedia, Biomechanics of sprint running. https://wikipedia.com/wiki/Biomechanics_of_sprint_running | Extract | Lean, then upright |
 | S51 | Canadian Running, guide to arm swing. https://runningmagazine.ca/?p=78687 | Extract | Hands and the middle of the body |
+| S52 | Wolverine in Marvel vs. Capcom 2, move video. https://youtu.be/eD9O7S7NjYY | Watched, parts frame by frame | Alternating cuts in a rush |
+| S53 | Psylocke move list, Marvel vs. Capcom 2. https://youtu.be/1QuBiPLVDlM | Watched in samples, one move frame by frame | Coil and opening spin |
+| S54 | Jubei Yagyu move list, Samurai Shodown. https://youtu.be/oAWEsKwHUXs | Watched in samples, two moves frame by frame | Two swords: guard, rush, flurry |
+| S55 | Vanessa move list, The King of Fighters 2002 UM. https://youtu.be/2JEWB1A8t18 | Watched in samples, two moves frame by frame | Trunk turn in every punch |

@@ -443,6 +443,21 @@ SECTIONS = {"thigh": (.42,), "shank": (.26, .93), "uarm": (.42,), "farm": (.22, 
 RANGE = {"thigh": (-.20, 1.12), "shank": (-.12, 1.09), "uarm": (-.24, 1.14), "farm": (-.15, 1.03)}
 
 
+STEEL = {"near": (.80, .83, .87), "far": (.62, .66, .73)}
+
+
+def draw_held(pen, w):
+    flat = lambda k: MultiPoint(pen.v(np.array(w[k]))[0]).convex_hull
+    side = pen.tone or "near"
+    for k, col in (("handle", (.45, .32, .24)), ("collar", (.50, .53, .58)), ("blade", STEEL[side])):
+        g = flat(k)
+        if g.geom_type != "Polygon":                    # seen edge-on
+            g = g.buffer(.002 * pen.v.s)
+        pen.shape(g, col, 2.0)
+    pen.line(w["edge"], (.97, .98, 1), 1.6)
+    pen.shape(MultiPoint(pen.v(w["hole"])[0]).buffer(.0042 * pen.v.s), (.25, .27, .32), .6)
+
+
 def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
     b, v = f.b, pen.v
     mid = lambda L: L.rings[len(L.rings) // 2][0]
@@ -468,10 +483,13 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
                 d = beside(mid(L), d)
             jobs.append((d, "limb", kind, s))
         jobs.append((beside(f.fist(s)["at"], v.depth(f.fist(s)["at"]) + .004), "fist", "", s))
+        if getattr(f, "held", None):                    # a weapon goes under the fingers that hold it
+            at = f.held[s]["root"] * .5 + f.held[s]["tip"] * .5
+            jobs.append((min(beside(at, v.depth(at)), jobs[-1][0] - .0005), "held", "", s))
         jobs.append((v.depth(f.foot(s)["at"]) - .004, "foot", "", s))
         if anatomy:
             jobs.append((v.depth(b.leg[s]["knee"] + b.leg[s]["front"] * .032) + .012, "kneecap", "", s))
-    jobs += [(T, "torso", "", ""), (T + .001 if v.depth(b.Rc[:, 2]) >= 0 else T + .002, "neck", "", ""), (v.depth(b.H) + .012, "head", "", "")]
+    jobs += [(T, "torso", "", ""), (T + .001 if v.depth(b.Rc[:, 2]) >= 0 else T + .002, "neck", "", ""), (max(v.depth(b.H) + .012, T + .0025), "head", "", "")]
     for d, what, kind, s in sorted(jobs, key=lambda j: j[0]):
         out = v.depth(b.Rp[:, 0]) * (1 if s == "L" else -1)           # by side of the body, so it cannot flicker
         pen.tone = "far" if s and out < -.25 else "near"
@@ -487,6 +505,8 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
             pen.shape(f.neck.outline(v))
         elif what == "head":
             draw_head(pen, f)
+        elif what == "held":
+            draw_held(pen, f.held[s])
         elif what == "fist" and b.arm[s]["curl"] is not None:
             draw_hand(pen, f.hand(s))
         elif what in ("fist", "foot"):

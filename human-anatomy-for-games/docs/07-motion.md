@@ -107,6 +107,31 @@ Degrees; plus means turned toward the target side. The red line drops from the c
 
 Every drawing passed `tools/check3d.py`: each joint it measures stays inside the ranges of chapter 02, and the centre of mass stays over the feet. **The angles were designed for this study within those limits [H].** They were not recorded from a boxer.
 
+### Two weapons: a combo that is not arms going up and down
+
+![Twelve key drawings of the two-weapon combo](../images/plate_dual_attack.png)
+
+![The combo in motion](../images/dual_attack.gif)
+
+Read from four fighting-game characters who attack with both arms [S52 to S55], then drawn as new poses. What the references share:
+
+| Rule | Seen in | In the combo |
+|---|---|---|
+| The trunk swings the arm: chest to the viewer, then back to the viewer | S52, S55 | 120 to 152 degrees of chest turn in every cut |
+| The hands stay near the chest and the wrists throw the blade | S54 | Hand path short, blade path long |
+| The two weapons never share a phase | S52, S54 | One cuts, the other is already loaded behind |
+| Small and held before big | S53 | Coil 140 ms before the rush, 150 ms before the spin |
+| One drawing held while the body travels | S54 | Shoulder-first rush, two near-equal drawings |
+| Height changes with each cut | S52 | Pelvis between .27 and .46 of body height on the ground |
+| Both weapons together only at the end, at opposite ends of one line | S53, S55 | Rising spin, then a double chop with the whole weight |
+| The mark of the blade outlives the movement | S52, S54 | Marks stay 60 to 90 ms after the blade has passed [H] |
+
+Timing, 1.75 s in 22 drawings [H]: guard 200, coil 200, rush 170, four cuts of 100 to 120 each, deep coil 150, spin 120, hit held 180, fall 60, landing held 170, rise 80 (ms). Fast drawings last 40 ms and held ones about four times longer; without that contrast the combo turns even and soft.
+
+Other weapons: short swords use the same drawings with a longer blade. Nunchaku do not: the free half swings on a chain and arrives after the hand, so it needs its own drawings.
+
+`tools/dual_attack.py` holds the drawings, `tools/check_attack.py` tests them, `tools/draw_attack.py` draws them. Sheet and data: `sprites/dual_attack_side_22`; the character moves by `root_x_px`.
+
 ## Realism against response
 
 Real anticipation takes longer than players accept. Common compromises [H]:
