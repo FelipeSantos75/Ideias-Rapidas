@@ -19,6 +19,7 @@ from mannequin import ANKLE_UP, HIP_X, SHANK, THIGH, Body, V, rot
 SPEED, STATURE, CYCLE, STANCE = 3.2, 1.74, .68, .39
 STRIDE = SPEED * CYCLE / STATURE                 # body heights travelled in one cycle
 BALL, TIP, HEEL = .074, .108, -.036              # along the sole, from the ankle
+ARM = dict(peak=.36, curl=None, shoulder=.6, mid=-3, amp=39, fold=96, fold_amp=22, turn=29)     # an easy swing: smaller than the hero run
 FIT = dict(ball0=.237, height=.480, bounce=.0125, low=.18)      # chosen by comparing knee and thigh with the study
 rad, deg, TAU = math.radians, math.degrees, 2 * math.pi
 
@@ -142,6 +143,29 @@ def _swing(x):
     return _cache[x]
 
 
+def arm(p, x, Rc, how):
+    """Not a pendulum in one plane. Coming forward, the upper arm also turns inward, so the forearm folds across and the
+    fist arrives in front of the breastbone. Going back it unrolls and the hand passes beside the hip.
+    The forearm follows the upper arm a little late, so the fist draws a loop, not a line."""
+    c, late = math.cos(TAU * (p - how["peak"])), math.cos(TAU * (p - how["peak"] - .035))     # forward while the other knee drives
+    swing = rad(how["mid"] + how["amp"] * c)
+    fold = rad(how["fold"] + how["fold_amp"] * late)
+    turn = rad(how["turn"] * ease((late + .75) / 1.75))
+    away = .16 - .07 * c                                                # the elbow opens behind, closes in front
+    fwd, inn = V(0, 0, 1), V(-x, 0, 0)
+    u = V(away * x, -math.cos(swing), math.sin(swing))
+    u /= np.linalg.norm(u)
+    f = fwd * math.cos(swing) + V(0, 1, 0) * math.sin(swing)
+    f -= u * (f @ u)
+    f /= np.linalg.norm(f)
+    m = inn - u * (inn @ u) - f * (inn @ f)
+    m /= np.linalg.norm(m)
+    side = f * math.cos(turn) + m * math.sin(turn)
+    palm = m * math.cos(turn) - f * math.sin(turn)                      # the hand turns with the forearm: palm to the chest
+    return dict(upper=Rc @ u, fore=Rc @ (u * math.cos(fold) + side * math.sin(fold)), palm=tuple(Rc @ palm), curl=how["curl"],
+                shrug=tuple(how["shoulder"] * V(-.006 * x * max(c, 0), .004 * c, .014 * c)))      # the shoulder itself goes along
+
+
 def run(phase):
     """Body at a phase of the cycle. 0 = the right foot lands; the left does the same half a cycle later."""
     P = (0, height(phase), 0)
@@ -161,10 +185,7 @@ def run(phase):
         yaw = 5 * x
         legs[s] = dict(ankle=((.030 + .016 * air) * x, ay, az), pole=(.06 * x, 0, 1),
                        foot=rot(yaw, -pitch), toe=rot(yaw, -(pitch + bend)))
-        c = math.cos(TAU * (p - .36)) + .12 * math.cos(2 * TAU * (p - .36))   # forward when the other knee drives
-        up, el = -13 + 40 * c, 106 + 9 * math.cos(2 * TAU * (p - .36))
-        down = lambda q, side: Rc @ V(side, -math.cos(rad(q)), math.sin(rad(q)))
-        arms[s] = dict(upper=down(up, .20 * x), fore=down(up + el, (-.10 - .22 * max(c, 0)) * x), palm=tuple(Rc @ V(-x, .15, 0)))
+        arms[s] = arm(p, x, Rc, ARM)
     return Body(P, Rp, Rc, rot(-1.5 * a, 3, 0), legs, arms)
 
 

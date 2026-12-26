@@ -48,6 +48,25 @@ An older study gives 62%, 31% and 22% for walk, run and sprint [S4]. The directi
 - The landing knee absorbs to about 45 degrees, then extends to about 25 at push-off [S3].
 - About 80% of distance runners land on the heel; elite sprinters land on the forefoot [S3].
 
+### Arms: a fold across the chest, not a pendulum
+
+![How the arm travels, and the line of the body at push-off](../images/plate_hero_arms_and_lean.png)
+
+An arm that only goes forward and back in one flat plane looks like a robot. Three things happen together:
+
+1. **Coming forward, the upper arm also turns inward.** The forearm folds across and the fist arrives close to the breastbone, a little ahead of the chest. Running coaches agree the hand should not go far past the middle of the body; some want it to stay clear of the middle altogether [S51].
+2. **Going back, it unrolls.** The elbow opens away from the ribs and the hand passes beside the hip.
+3. **The forearm follows the upper arm slightly late** [H], so the fist draws a narrow loop. The shoulder goes along, forward and back.
+
+The harder the effort, the larger the swing.
+
+### Lean: the weight stays ahead of the pushing foot
+
+- A runner who is speeding up tilts the trunk forward to aim the push along the ground, and comes upright at top speed [S50]. In students, more lean went with more forward push [S49]. In sprinters, a foot landing less far ahead of the body's weight went with a better-aimed push [S48].
+- **For drawing:** at push-off, the foot, the centre of the body weight and the head fall close to one slanted line [H]. If the head stays behind that line, the legs seem to run away from the body.
+- The head goes forward with the chest, while the eyes stay on the target.
+- A long chase in life would be more upright than this. In a game or film, keep the lean: it is what shows urgency.
+
 ## Matching clips to movement speed
 
 Feet slide when clip speed and capsule speed disagree.

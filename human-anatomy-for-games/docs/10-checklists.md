@@ -57,6 +57,8 @@ Use the one that matches the stage. Details are in the file named beside each he
 - [ ] Chest and pelvis counter-rotate
 - [ ] Bend comes from the waist, twist from the chest
 - [ ] Input answered within a few frames
+- [ ] Running arms fold in toward the breastbone and open out beside the hip. Checked from the front, not only from the side
+- [ ] In an effort run, foot, weight and head fall on one line at push-off
 
 ## Face and hands (06)
 

@@ -28,7 +28,8 @@ def cycle(name, frame):
         legs[s] = dict(thigh=down(t, .02 * x), shank=down(t - k, -.02 * x), foot=rot(4 * x, -(t - k + an)),
                        toe=rot(4 * x, max(0, -(t - k + an) - 35)) if t - k + an < 0 else None)
         a, e = p["shoulder"][i] - p["lean"], p["elbow"][i]
-        arms[s] = dict(upper=down(a, .16 * x), fore=down(a + e, -.04 * x if name == "walk" else -.22 * x), palm=(-x, 0, 0))
+        fold = .04 if name == "walk" else .10 + .42 * min(max((a + 25) / 45, 0), 1)     # running: folds in as it comes forward (07)
+        arms[s] = dict(upper=down(a, .16 * x), fore=down(a + e, -fold * x), palm=(-x, 0, 0))
     b = Body((0, .5, 0), rot(tw * swing, p["lean"] * .5, 0), rot(-tw * 1.3 * swing, p["lean"] * 1.5, 0), rot(0, 2, 0), legs, arms)
     low = min(min((g["ankle"] + g["foot"] @ V(0, -ANKLE_UP, z))[1] for z in (-.036, .074)) for g in b.leg.values())
     dy = p.get("rise", 0) - low

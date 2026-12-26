@@ -82,7 +82,7 @@ Trunk lean 6. The cycle lasts about 0.72 s, so 8 drawings play at about 11 fps.
 
 - **The walk is well supported.** Independent data on angles, lengths and speed agree with one another.
 - **The run is plausible, less certain.** Its supporting ankle bends a little past the range measured at rest. Body weight does push it further [T], but the exact value is not confirmed here.
-- **Arm swing** is a simple opposite swing, chosen by eye [H].
+- **Arm swing** is a simple opposite swing, chosen by eye [H]. The side angles do not show it, but in a run the forearm must also fold in toward the chest: see "Arms" in chapter 07.
 - These are natural movements, not game movements. Exaggerate from here.
 
 ## From natural to game

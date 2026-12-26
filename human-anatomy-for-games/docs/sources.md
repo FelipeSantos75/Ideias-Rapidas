@@ -51,3 +51,7 @@ Consulted on 25 December 2026. **Read** means the page was opened and its figure
 | S45 | OpenStax, Anatomy and Physiology 2e, 11.6 Muscles of the Pelvic Girdle and Lower Limbs. https://openstax.org/books/anatomy-and-physiology-2e/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs | Read | Hip and leg muscles |
 | S46 | Gray's Anatomy, surface anatomy of the lower extremity. https://www.theodora.com/anatomy/surface_anatomy_of_the_lower_extremity.html | Read | Leg surface |
 | S47 | Gray's Anatomy, surface markings of the upper extremity. https://www.theodora.com/anatomy/surface_markings_of_the_upper_extremity.html | Extract | Chest muscle borders |
+| S48 | Foot placement and force direction in sprint acceleration, 2023. https://cronfa.swan.ac.uk/Record/cronfa62380/Download/62380__27897__7052fa38a21d419b8dc8c5b87b3d51f2.pdf | Extract | Foot against body weight |
+| S49 | Conference paper on the sprint start, German Sport University Cologne; reports Kugler and Janshen 2010. https://ojs.ub.uni-konstanz.de/cpa/article/view/6981/6276 | Extract | Lean and forward push |
+| S50 | Wikipedia, Biomechanics of sprint running. https://wikipedia.com/wiki/Biomechanics_of_sprint_running | Extract | Lean, then upright |
+| S51 | Canadian Running, guide to arm swing. https://runningmagazine.ca/?p=78687 | Extract | Hands and the middle of the body |

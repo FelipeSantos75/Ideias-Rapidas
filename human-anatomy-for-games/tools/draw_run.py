@@ -19,28 +19,28 @@ OFFSET = .0625                       # so that one drawing falls in each flight 
 OUT, IMG = "../sprites", "../images"
 
 
-def figure(ctx, q, yaw, pitch, scale, x, ground, muscles=False, w=1.0):
-    draw_volumes(Pen(ctx, View(yaw, pitch, scale, x, ground), w, TONES), Figure(R.run(q)), Painter(.80) if muscles else None)
+def figure(ctx, q, yaw, pitch, scale, x, ground, muscles=False, w=1.0, M=R):
+    draw_volumes(Pen(ctx, View(yaw, pitch, scale, x, ground), w, TONES), Figure(M.run(q)), Painter(.80) if muscles else None)
 
 
-def sheet(name, view, n, cols, muscles=False):
+def sheet(name, view, n, cols, muscles=False, M=R, offset=OFFSET, names=NAMES, title="run"):
     rows = math.ceil(n / cols)
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, CELL * cols, CELL * rows)
     frames = []
     for i in range(n):
-        q = (OFFSET + i / n) % 1
+        q = (offset + i / n) % 1
         cx, cy = CELL * (i % cols), CELL * (i // cols)
         c = cairo.Context(s)
         c.rectangle(cx, cy, CELL, CELL)
         c.clip()
-        figure(c, q, *VIEWS[view], SCALE, cx + CELL / 2, cy + GROUND, muscles, .95)
-        frames.append(dict(index=i, x=cx, y=cy, w=CELL, h=CELL, duration_ms=round(R.CYCLE * 1000 / n, 1), phase=round(q, 4),
-                           **({"pose": NAMES[i % 4] + (", near foot" if i < 4 else ", far foot")} if n == 8 else {})))
+        figure(c, q, *VIEWS[view], SCALE, cx + CELL / 2, cy + GROUND, muscles, .95, M)
+        frames.append(dict(index=i, x=cx, y=cy, w=CELL, h=CELL, duration_ms=round(M.CYCLE * 1000 / n, 1), phase=round(q, 4),
+                           **({"pose": names[i % 4] + (", near foot" if i < 4 else ", far foot")} if n == 8 else {})))
     s.write_to_png(f"{OUT}/{name}.png")
-    k = R.STRIDE / R.CYCLE
-    json.dump(dict(image=f"{name}.png", animation="run", loop=True, columns=cols, rows=rows, cell=[CELL, CELL],
+    k = M.STRIDE / M.CYCLE
+    json.dump(dict(image=f"{name}.png", animation=title, loop=True, columns=cols, rows=rows, cell=[CELL, CELL],
                    pivot_px=[CELL // 2, GROUND], pivot_note="on the ground, under the pelvis", facing="right",
-                   figure_height_px=round(.994 * SCALE), cycle_seconds=R.CYCLE, fps=round(n / R.CYCLE, 2),
+                   figure_height_px=round(.994 * SCALE), cycle_seconds=M.CYCLE, fps=round(n / M.CYCLE, 2),
                    ground_speed_px_per_s=round(k * SCALE * math.sin(math.radians(VIEWS[view][0])), 1),
                    ground_speed_body_heights_per_s=round(k, 3), frames=frames), open(f"{OUT}/{name}.json", "w"), indent=1)
 
@@ -53,8 +53,8 @@ def label(c, x, y, t, size, bold=False, col=(.2, .2, .24)):
     c.show_text(t)
 
 
-def preview():
-    im = cairo.ImageSurface.create_from_png(f"{OUT}/run_side_8.png")
+def preview(name="run", names=NAMES):
+    im = cairo.ImageSurface.create_from_png(f"{OUT}/{name}_side_8.png")
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 2048, 1220)
     c = cairo.Context(s)
     c.set_source_rgb(1, 1, 1)
@@ -73,8 +73,8 @@ def preview():
         c.paint()
         c.restore()
         for i in range(4):
-            label(c, 256 + 512 * i, g + 52, f"{i + 1 + 4 * r}. {NAMES[i]}", 32, True)
-    s.write_to_png(f"{IMG}/run_sheet_preview.png")
+            label(c, 256 + 512 * i, g + 52, f"{i + 1 + 4 * r}. {names[i]}", 32, True)
+    s.write_to_png(f"{IMG}/{name}_sheet_preview.png")
 
 
 def animation(n=17, W=1200, H=790):

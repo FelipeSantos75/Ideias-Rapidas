@@ -107,6 +107,37 @@ Files in `sprites/`: 8 and 16 drawings, side and three-quarter view, plus a side
 | One drawing in each flight (11) | Frames start 6% into the cycle | Drawings 4 and 8 |
 | One anchor (this chapter) | Ground at row 494 of every cell | Contact drawings all end on the same row |
 
-The cycle lasts 0.68 s here, against about 0.72 in chapter 11. Both are textbook-level values [T]; the shorter one lets this leg length cover the stride without over-stretching. Arm swing, trunk lean and the turn of hips and chest are drawing choices [H].
+The cycle lasts 0.68 s here, against about 0.72 in chapter 11. Both are textbook-level values [T]; the shorter one lets this leg length cover the stride without over-stretching. The arms fold in toward the breastbone, as chapter 07 asks; how far they swing, the trunk lean and the turn of hips and chest are drawing choices [H].
 
 `tools/run_cycle.py` makes the movement, `tools/check_run.py` tests it, `tools/draw_run.py` draws it.
+
+## Worked example: the hero in pursuit
+
+![Eight drawings of the hero run](../images/hero_run_sheet_preview.png)
+
+![Side view](../images/hero_run_side.gif)
+
+![Three-quarter view](../images/hero_run_threequarter.gif)
+
+The same mannequin with another intention. Files in `sprites/` start with `hero_run_`. The sheets hold only the figure; the dust, floor and speed lines exist only in the GIFs.
+
+| | Easy run | Hero | Why |
+|---|---|---|---|
+| Speed | 3.2 m/s | 6.5 m/s | Between the sprint and the elite sprint of chapter 07 |
+| Cycle | 0.68 s | 0.52 s | [H] |
+| Foot on the ground | 39% | 25.5% | Between 36 and 22 [S3] |
+| Both feet in the air | 21% | 49% | Follows from the line above |
+| Largest knee bend in the air | 92 | 127 | Elite sprinters reach up to 130 [S3] |
+| Landing | Heel | Front of the foot | As elite sprinters do [S3] |
+| Chest lean | Slight | About 43 | Foot, weight and head on one line at push-off (07) |
+| Body weight ahead of the planted foot, on average | 4% of height | 10% | Same |
+| Rise and fall of the body | 2.5% of height | 5.2% | Exaggerated [H]: more than a real sprint |
+| Arms | Fold in toward the breastbone, open out beside the hip; the upper arm swings through 78 degrees | The same path, through 104 degrees | Path from chapter 07; amount of swing [H] |
+| Face | Construction lines | Brows down and together, teeth set | Chapter 06 |
+| Hands | Blocks | Fists with fingers and knuckles | Chapter 06 |
+
+Tested over the whole cycle: no joint outside its range, planted foot slides 0.01% of height, contact drawings all end on the same row.
+
+What separates effort from speed: playing the easy run faster only looks hurried. The hero reads as a chase because the support is shorter, the flight longer, the weight stays ahead of the foot, the arms fold across the chest, and the head goes forward with the eyes on the target.
+
+`tools/hero_run.py` makes the movement, `python check_run.py hero_run` tests it, `tools/draw_hero.py` draws it.

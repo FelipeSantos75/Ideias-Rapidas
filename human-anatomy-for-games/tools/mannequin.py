@@ -9,7 +9,7 @@ import math
 import cairocffi as cairo
 import numpy as np
 from shapely.affinity import translate
-from shapely.geometry import MultiPoint
+from shapely.geometry import LineString, MultiPoint
 from shapely.ops import unary_union
 
 UPPER_ARM, FOREARM, THIGH, SHANK = .160, .153, .227, .249
@@ -50,7 +50,7 @@ class Body:
         self.W = self.P + pelvis @ V(0, WAIST_UP, .004)
         self.N = self.W + chest @ V(0, CHEST_UP, -.006)
         self.H = self.N + unit(chest @ V(0, 1, .12) + head @ V(0, 1, .12)) * .052 + head @ V(0, .058, .012)
-        self.leg, self.arm = {}, {}
+        self.leg, self.arm, self.face = {}, {}, None
         for s, x in (("L", 1), ("R", -1)):
             hip = self.P + pelvis @ V(HIP_X * x, 0, 0)
             g = legs[s]
@@ -76,7 +76,7 @@ class Body:
                 L = chest.T @ (rest - notch)
                 sh = notch + chest @ V(L[0] * math.cos(q) - L[1] * math.sin(q), L[0] * math.sin(q) + L[1] * math.cos(q), L[2])
             self.arm[s] = dict(shoulder=sh, elbow=elbow, wrist=wrist, palm=V(*a.get("palm", (0, 0, 1))),
-                               notch=notch, raised=up, clavicle=lift)
+                               notch=notch, raised=up, clavicle=lift, curl=a.get("curl"), wrist_up=a.get("wrist_up", 0))
 
 
 class View:
@@ -225,6 +225,37 @@ class Figure:
         return dict(blocks=[sec(-.004, .014, .011) + sec(.018, .021, .015), sec(.018, .021, .015) + sec(.050, .023, .019, .004), sec(.050, .023, .019, .004) + sec(.060, .019, .014, .006)],
                     lines=[np.array(sec(.018, .021, .015) + sec(.018, .021, .015)[:1]), np.array([c + d * .050 + x * .023 * i - n * .015 for i in (-1, 1)])], at=c + d * .03)
 
+    def hand(self, s):
+        """Hand with fingers. curl 0 = open, 1 = fist. Returns chains of points with a radius, back to front of the bones."""
+        a = self.b.arm[s]
+        d = unit(a["wrist"] - a["elbow"])
+        n = unit(a["palm"] - d * (a["palm"] @ d))
+        q = math.radians(a["wrist_up"])
+        d, n = d * math.cos(q) - n * math.sin(q), n * math.cos(q) + d * math.sin(q)     # wrist bends toward its back
+        x = np.cross(d, n) * (1 if s == "R" else -1)                                    # toward the thumb
+        c, k = a["wrist"], a["curl"]
+        palm = [c + d * t + x * w + n * h for t, w, h in ((0, .012, .006), (0, -.012, .006), (0, .012, -.007), (0, -.012, -.007),
+                (.020, .021, .008), (.050, .020, .007), (.048, -.020, .007), (.018, -.018, .008),
+                (.020, .021, -.007), (.050, .020, -.008), (.048, -.020, -.008), (.018, -.018, -.007))]
+        out = []
+        for i, L in enumerate((.041, .046, .042, .033)):                                # first finger to little finger
+            off = 1.5 - i
+            p = [c + d * (.050 - .002 * abs(off - .5)) + x * off * .0108]
+            ang, side = 0, off * 5 * (1 - k)
+            for part, full in zip((.46, .30, .24), (82, 98, 62)):
+                ang += 7 + full * k
+                w = math.radians(ang)
+                f = d * math.cos(w) + n * math.sin(w) + x * math.tan(math.radians(side)) * math.cos(w)
+                p.append(p[-1] + unit(f) * L * part)
+            out.append((p, .0056))
+        t0 = c + d * .014 + x * .016 + n * .003
+        f1 = unit(x * (.80 - .55 * k) + d * .75 + n * (.15 + .55 * k))
+        f2 = unit(x * (.45 - 1.1 * k) + d * .85 + n * (.12 + .5 * k))
+        out.append(([t0, t0 + f1 * .026, t0 + f1 * .026 + f2 * .022], .0066))
+        knuckle = [c + d * (.050 - .002 * abs(1 - i)) + x * (1.5 - i) * .0108 - n * .0035 for i in range(4)]
+        groove = [[c + d * t + x * g * .0108 - n * .0085 for t in (.054, .036)] for g in (1, 0, -1)]
+        return dict(palm=palm, fingers=out, at=c + d * .04, knuckle=knuckle, groove=groove, back=-n)
+
     def foot(self, s):
         g = self.b.leg[s]
         F = g["foot"]                                     # rotation matrix of the foot
@@ -333,15 +364,64 @@ def block(pen, part, w=2.6):
     pen.shape(unary_union([MultiPoint(v(np.array(b))[0]).convex_hull for b in part["blocks"]]), w=w)
 
 
+def draw_hand(pen, h):
+    v, k = pen.v, pen.v.s
+    back = MultiPoint(v(np.array(h["palm"]))[0]).convex_hull.buffer(.003 * k)
+    bumps = [MultiPoint(v(p)[0]).buffer(.0072 * k) for p in h["knuckle"]]
+    jobs = [(v.depth(np.mean(h["palm"], 0)), unary_union([back] + bumps), True)]
+    jobs += [(v.depth(np.mean(p, 0)), LineString(v(np.array(p))[0]).buffer(rad * k), False) for p, rad in h["fingers"]]
+    for _, g, is_back in sorted(jobs, key=lambda j: j[0]):
+        pen.shape(g, w=1.7)
+        if is_back and v.depth(h["back"]) > .25:                                    # tendon grooves between the knuckles
+            [pen.line(q, SOFT, 1.4) for q in h["groove"]]
+
+
+def draw_face(pen, f):
+    """Chapter 06, action units 4 + 5 + 7: brows down and together, eyes wide and fixed, jaw set."""
+    h, kind = f.head, f.b.face
+    for s in (1, -1):
+        lift = {"determined": (.004, .019)}[kind]          # inner and outer end of the brow
+        eye = [(h.u(.0045 - .0015 * math.cos(q) + .0062 * math.sin(q) - .004), s * (.46 + .20 * math.cos(q))) for q in np.linspace(0, 6.3, 30)]
+        P = [h.at(*e) for e in eye]
+        turned = np.ptp(pen.v(np.array([p for p, _ in P]))[0][:, 0]) < .0095 * pen.v.s   # seen edge-on: the eye is left out
+        if not turned and min(pen.v.depth(p - c) for p, c in P) > -.004:
+            xy = pen.v(np.array([p for p, _ in P]))[0]
+            pen.shape(MultiPoint(xy).convex_hull, (1, 1, .995), 1.3)
+            p, c = h.at(h.u(.0005), s * .40)
+            pen.shape(MultiPoint(pen.v(p)[0]).buffer(.0050 * pen.v.s).intersection(MultiPoint(xy).convex_hull), INK, .4)
+        pen.surface(h, [(h.u(lift[0] + (lift[1] - lift[0]) * t), s * (.17 + .60 * t)) for t in np.linspace(0, 1, 16)], INK, 2.6 if turned else 4.4)
+    if kind == "determined":                                                        # clenched teeth
+        m = [(h.u(-.0435 + .0045 * math.sin(q)), .40 * math.cos(q)) for q in np.linspace(0, 6.3, 40)]
+        P = [h.at(*e) for e in m]
+        P = [p for p, c in P if pen.v.depth(p - c) > .002]
+        if len(P) > 5:
+            pen.shape(MultiPoint(pen.v(np.array(P))[0]).convex_hull, (1, 1, .995), 1.5)
+            pen.surface(h, [(h.u(-.0435), a) for a in np.linspace(-.36, .36, 20)], INK, 1.0)
+
+
 def draw_head(pen, f):
     h = f.head
     pen.shape(h.outline(pen.v))
     n = len(h.rings)
     arc = lambda y, w: [(h.u(y), a) for a in np.linspace(-w, w, 40)]
-    pen.surface(h, [(i, 0) for i in np.linspace(3, n - 2, 40)])     # middle of the face
-    pen.surface(h, arc(0, 1.35))                                    # eyes: half the height of the head
-    pen.surface(h, arc(-.029, .22))                                 # nose base
-    pen.surface(h, arc(-.043, .42))                                 # mouth
+    if f.b.face:
+        pen.surface(h, [(h.u(y), 0) for y in np.linspace(.056, .022, 20)])
+        pen.surface(h, arc(-.027, .20), INK, 1.5)
+        skin = h.outline(pen.v)
+        pen.c.save()                                                # nothing on the face may cross its edge
+        pen.path(list(skin.exterior.coords), True)
+        pen.c.clip()
+        draw_face(pen, f)
+        pen.c.restore()
+        pen.path(list(skin.exterior.coords), True)
+        pen.c.set_source_rgb(*INK)
+        pen.c.set_line_width(2.6 * pen.w)
+        pen.c.stroke()
+    else:
+        pen.surface(h, [(i, 0) for i in np.linspace(3, n - 2, 40)])  # middle of the face
+        pen.surface(h, arc(0, 1.35))                                # eyes: half the height of the head
+        pen.surface(h, arc(-.029, .22))                             # nose base
+        pen.surface(h, arc(-.043, .42))                             # mouth
     for s in (1, -1):                                               # ear: from brow to nose base
         pen.surface(h, [(h.u(-.011 + .019 * math.sin(q)), s * (1.72 + .17 * math.cos(q))) for q in np.linspace(0, 6.3, 26)])
 
@@ -368,6 +448,13 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
     mid = lambda L: L.rings[len(L.rings) // 2][0]
     jobs = []
     T = v.depth(b.W)
+    axis = np.array([r[0] for r in f.torso.rings])
+
+    def beside(p, d):
+        """In front of or behind the trunk is judged at the height of the part itself: a leaning chest is not where the waist is."""
+        rel = v.depth(p) - v.depth(axis[int(np.argmin(np.linalg.norm(axis - p, axis=1)))])
+        return max(d, T + .003 + rel * .01) if rel > 0 else min(d, T - .001 + rel * .01)
+
     for s in "LR":
         for kind in ("thigh", "shank", "uarm", "farm"):
             L = f.parts[kind + s]
@@ -376,9 +463,11 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
                 near = v.depth(b.leg[s]["hip"]) - v.depth(b.P) > .035
                 d = T + .02 if near or d > T + .075 else min(d, T - .001)
             if kind == "uarm":
-                d = v.depth(b.arm[s]["shoulder"]) * .6 + d * .4
+                d = beside(b.arm[s]["shoulder"] * .6 + mid(L) * .4, v.depth(b.arm[s]["shoulder"]) * .6 + d * .4)
+            if kind == "farm":
+                d = beside(mid(L), d)
             jobs.append((d, "limb", kind, s))
-        jobs.append((v.depth(f.fist(s)["at"]) + .004, "fist", "", s))
+        jobs.append((beside(f.fist(s)["at"], v.depth(f.fist(s)["at"]) + .004), "fist", "", s))
         jobs.append((v.depth(f.foot(s)["at"]) - .004, "foot", "", s))
         if anatomy:
             jobs.append((v.depth(b.leg[s]["knee"] + b.leg[s]["front"] * .032) + .012, "kneecap", "", s))
@@ -398,6 +487,8 @@ def draw_volumes(pen, f, anatomy=None, only=None, ghost=None):
             pen.shape(f.neck.outline(v))
         elif what == "head":
             draw_head(pen, f)
+        elif what == "fist" and b.arm[s]["curl"] is not None:
+            draw_hand(pen, f.hand(s))
         elif what in ("fist", "foot"):
             part = getattr(f, what)(s)
             block(pen, part)
